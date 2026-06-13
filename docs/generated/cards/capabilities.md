@@ -24,7 +24,7 @@ This generated reference lists stable setup facts from the shared card contract.
 | Fans | fan_preset | fan | Yes | Fans (fan_speed) | None | Experimental |
 | Fans | fan_speed | fan | Yes | Own picker item | None | Experimental |
 | Fans | fan_switch | fan | Yes | Fans (fan_speed) | None | Experimental |
-| Garage Door | garage | cover | Yes | Own picker item | Interaction: default, open, close; Display: label, status | Visible |
+| Garage Door | garage | cover | Yes | Own picker item | Interaction: default, open, close; Display: label, status; Confirmation Required: default, on; Message; Confirm Button; Cancel Button | Visible |
 | Internal Switches | internal | None | Yes | Own picker item | Mode: switch, push | Visible |
 | Lights | light_brightness | light | Yes | Own picker item | None | Visible |
 | Lights | light_switch | light | Yes | Lights (light_brightness) | None | Visible |

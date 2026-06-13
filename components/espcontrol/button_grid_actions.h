@@ -468,6 +468,7 @@ inline void climate_control_open_modal(ClimateControlCtx *ctx);
 struct ImageCardCtx;
 inline void image_card_open_modal(ImageCardCtx *ctx);
 inline void switch_confirmation_open_modal(const ParsedCfg &p, lv_obj_t *btn_obj, bool turn_on);
+inline void garage_confirmation_open_modal(const ParsedCfg &p, lv_obj_t *btn_obj);
 struct OptionSelectCtx;
 inline void option_select_open_modal(OptionSelectCtx *ctx);
 struct TodoCardCtx;
@@ -527,6 +528,8 @@ inline void handle_button_click(const std::string &cfg, int slot_num,
   } else if (p.type == "garage") {
     if (garage_card_show_status(p)) {
       return;
+    } else if (garage_confirmation_enabled(p) && btn_obj) {
+      garage_confirmation_open_modal(p, btn_obj);
     } else if (garage_command_mode(p.sensor)) {
       send_cover_command_action(p);
     } else if (!p.entity.empty()) {

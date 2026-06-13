@@ -200,6 +200,15 @@ var SWITCH_CONFIRM_ON_DEFAULT_MESSAGE = "Turn on this device?";
 var SWITCH_CONFIRM_BOTH_DEFAULT_MESSAGE = "Toggle this device?";
 var SWITCH_CONFIRM_DEFAULT_YES = "Yes";
 var SWITCH_CONFIRM_DEFAULT_NO = "No";
+var GARAGE_CONFIRM_OPTION = "garage_confirm";
+var GARAGE_CONFIRM_MESSAGE_OPTION = "confirm_message";
+var GARAGE_CONFIRM_YES_OPTION = "confirm_yes";
+var GARAGE_CONFIRM_NO_OPTION = "confirm_no";
+var GARAGE_CONFIRM_DEFAULT_MESSAGE_TOGGLE = "Toggle garage door?";
+var GARAGE_CONFIRM_DEFAULT_MESSAGE_OPEN = "Open garage door?";
+var GARAGE_CONFIRM_DEFAULT_MESSAGE_CLOSE = "Close garage door?";
+var GARAGE_CONFIRM_DEFAULT_YES = "Yes";
+var GARAGE_CONFIRM_DEFAULT_NO = "No";
 var ALARM_PIN_ARM_OPTION = "pin_arm";
 var ALARM_PIN_DISARM_OPTION = "pin_disarm";
 var ALARM_ACTIONS_OPTION = "actions";
@@ -940,12 +949,22 @@ function normalizeGarageLabelDisplayMode(value) {
 }
 
 function normalizeGarageOptions(options, mode) {
-  var labelMode = normalizeGarageLabelDisplayMode(
-    configOptionValue(options, GARAGE_LABEL_DISPLAY_OPTION));
-  if (garageCommandMode(mode)) return "";
-  return labelMode === "status"
-    ? setConfigOptionValue("", GARAGE_LABEL_DISPLAY_OPTION, labelMode)
-    : "";
+  var out = "";
+  if (!garageCommandMode(mode)) {
+    var labelMode = normalizeGarageLabelDisplayMode(configOptionValue(options, GARAGE_LABEL_DISPLAY_OPTION));
+    if (labelMode === "status") out = setConfigOptionValue(out, GARAGE_LABEL_DISPLAY_OPTION, labelMode);
+  }
+  if (configOptionValue(options, GARAGE_CONFIRM_OPTION) === "on") {
+    out = setConfigOptionValue(out, GARAGE_CONFIRM_OPTION, "on");
+    var msg = configOptionValue(options, GARAGE_CONFIRM_MESSAGE_OPTION);
+    var yes = configOptionValue(options, GARAGE_CONFIRM_YES_OPTION);
+    var no = configOptionValue(options, GARAGE_CONFIRM_NO_OPTION);
+    var defaultMsg = garageConfirmationDefaultMessageForMode(mode);
+    if (msg && msg !== defaultMsg) out = setConfigOptionValue(out, GARAGE_CONFIRM_MESSAGE_OPTION, msg);
+    if (yes && yes !== GARAGE_CONFIRM_DEFAULT_YES) out = setConfigOptionValue(out, GARAGE_CONFIRM_YES_OPTION, yes);
+    if (no && no !== GARAGE_CONFIRM_DEFAULT_NO) out = setConfigOptionValue(out, GARAGE_CONFIRM_NO_OPTION, no);
+  }
+  return out;
 }
 
 function garageLabelDisplayMode(b) {
@@ -962,6 +981,48 @@ function setGarageLabelDisplayMode(b, mode) {
     normalizeGarageLabelDisplayMode(mode) === "status" ? "status" : ""
   );
   b.options = normalizeGarageOptions(b.options, b.sensor);
+  return b.options;
+}
+
+function garageConfirmationEnabled(b) {
+  return configOptionValue(b && b.options, GARAGE_CONFIRM_OPTION) === "on";
+}
+
+function garageConfirmationDefaultMessageForMode(mode) {
+  if (mode === "open") return GARAGE_CONFIRM_DEFAULT_MESSAGE_OPEN;
+  if (mode === "close") return GARAGE_CONFIRM_DEFAULT_MESSAGE_CLOSE;
+  return GARAGE_CONFIRM_DEFAULT_MESSAGE_TOGGLE;
+}
+
+function garageConfirmationMessage(b) {
+  return configOptionValue(b && b.options, GARAGE_CONFIRM_MESSAGE_OPTION) ||
+    garageConfirmationDefaultMessageForMode(normalizeGarageMode(b && b.sensor));
+}
+
+function garageConfirmationYesText(b) {
+  return configOptionValue(b && b.options, GARAGE_CONFIRM_YES_OPTION) || GARAGE_CONFIRM_DEFAULT_YES;
+}
+
+function garageConfirmationNoText(b) {
+  return configOptionValue(b && b.options, GARAGE_CONFIRM_NO_OPTION) || GARAGE_CONFIRM_DEFAULT_NO;
+}
+
+function setGarageConfirmationOptions(b, enabled, message, yesText, noText) {
+  if (!b) return "";
+  var mode = normalizeGarageMode(b.sensor);
+  var out = "";
+  if (!garageCommandMode(mode)) {
+    var labelMode = normalizeGarageLabelDisplayMode(configOptionValue(b.options, GARAGE_LABEL_DISPLAY_OPTION));
+    if (labelMode === "status") out = setConfigOptionValue(out, GARAGE_LABEL_DISPLAY_OPTION, labelMode);
+  }
+  if (enabled) {
+    out = setConfigOptionValue(out, GARAGE_CONFIRM_OPTION, "on");
+    var defaultMsg = garageConfirmationDefaultMessageForMode(mode);
+    if (message && message !== defaultMsg) out = setConfigOptionValue(out, GARAGE_CONFIRM_MESSAGE_OPTION, message);
+    if (yesText && yesText !== GARAGE_CONFIRM_DEFAULT_YES) out = setConfigOptionValue(out, GARAGE_CONFIRM_YES_OPTION, yesText);
+    if (noText && noText !== GARAGE_CONFIRM_DEFAULT_NO) out = setConfigOptionValue(out, GARAGE_CONFIRM_NO_OPTION, noText);
+  }
+  b.options = out;
   return b.options;
 }
 

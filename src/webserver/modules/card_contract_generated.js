@@ -594,6 +594,34 @@ var CARD_CONTRACT_CARDS = {
           "status"
         ],
         "defaultValue": "label"
+      },
+      {
+        "name": "garage_confirm",
+        "label": "Confirmation Required",
+        "kind": "choice",
+        "values": [
+          "",
+          "on"
+        ],
+        "defaultValue": ""
+      },
+      {
+        "name": "confirm_message",
+        "label": "Message",
+        "kind": "text",
+        "defaultValue": "Toggle garage door?"
+      },
+      {
+        "name": "confirm_yes",
+        "label": "Confirm Button",
+        "kind": "text",
+        "defaultValue": "Yes"
+      },
+      {
+        "name": "confirm_no",
+        "label": "Cancel Button",
+        "kind": "text",
+        "defaultValue": "No"
       }
     ],
     "default": {

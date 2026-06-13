@@ -620,10 +620,24 @@ inline std::string normalize_garage_label_display(const std::string &value) {
 
 inline std::string garage_card_options_normalized(const std::string &options,
                                                   const std::string &sensor) {
-  if (sensor == "open" || sensor == "close") return "";
-  return normalize_garage_label_display(cfg_option_value(options, "label_display")) == "status"
-    ? "label_display=status"
-    : "";
+  std::string out;
+  if (sensor != "open" && sensor != "close") {
+    if (normalize_garage_label_display(cfg_option_value(options, "label_display")) == "status")
+      out = "label_display=status";
+  }
+  if (cfg_option_value(options, "garage_confirm") == "on") {
+    if (!out.empty()) out += ",";
+    out += "garage_confirm=on";
+    std::string default_msg = sensor == "open" ? "Open garage door?"
+      : sensor == "close" ? "Close garage door?" : "Toggle garage door?";
+    std::string msg = cfg_option_value(options, "confirm_message");
+    std::string yes = cfg_option_value(options, "confirm_yes");
+    std::string no  = cfg_option_value(options, "confirm_no");
+    if (!msg.empty() && msg != default_msg) out += ",confirm_message=" + encode_compact_field(msg);
+    if (!yes.empty() && yes != "Yes")       out += ",confirm_yes="     + encode_compact_field(yes);
+    if (!no.empty()  && no  != "No")        out += ",confirm_no="      + encode_compact_field(no);
+  }
+  return out;
 }
 
 inline bool alarm_action_mode_valid(const std::string &mode) {
@@ -2193,6 +2207,31 @@ inline const char *garage_card_label(const ParsedCfg &p) {
 inline bool garage_card_show_status(const ParsedCfg &p) {
   return !garage_command_mode(p.sensor) &&
     normalize_garage_label_display(cfg_option_value(p.options, "label_display")) == "status";
+}
+
+inline bool garage_confirmation_enabled(const ParsedCfg &p) {
+  return p.type == "garage" && cfg_option_value(p.options, "garage_confirm") == "on";
+}
+
+inline std::string garage_confirmation_default_message(const ParsedCfg &p) {
+  if (p.sensor == "open") return espcontrol_i18n(std::string("Open garage door?"));
+  if (p.sensor == "close") return espcontrol_i18n(std::string("Close garage door?"));
+  return espcontrol_i18n(std::string("Toggle garage door?"));
+}
+
+inline std::string garage_confirmation_message(const ParsedCfg &p) {
+  std::string value = cfg_option_value(p.options, "confirm_message");
+  return value.empty() ? garage_confirmation_default_message(p) : value;
+}
+
+inline std::string garage_confirmation_yes_text(const ParsedCfg &p) {
+  std::string value = cfg_option_value(p.options, "confirm_yes");
+  return value.empty() ? espcontrol_i18n(std::string("Yes")) : value;
+}
+
+inline std::string garage_confirmation_no_text(const ParsedCfg &p) {
+  std::string value = cfg_option_value(p.options, "confirm_no");
+  return value.empty() ? std::string("No") : value;
 }
 
 inline bool alarm_card_show_status_icon(const ParsedCfg &p) {

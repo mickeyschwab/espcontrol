@@ -131,6 +131,9 @@ registerButtonType("garage", {
             b.icon_on = "Garage Open";
           }
           helpers.saveField("icon_on", b.icon_on);
+          if (typeof messageInput !== "undefined" && !messageInput.value) {
+            messageInput.placeholder = garageConfirmationDefaultMessageForMode(mode);
+          }
           renderButtonSettings();
         },
       }),
@@ -165,6 +168,65 @@ registerButtonType("garage", {
     panel.appendChild(labelControl.field);
 
     helpers.renderCardEntityField(panel, b, helpers, GARAGE_CARD_METADATA);
+
+    var confirmOn = garageConfirmationEnabled(b);
+    var confirmToggle = helpers.renderCardOptionToggle(panel, b, helpers, {
+      label: "Confirmation Required",
+      idSuffix: "garage-confirm-toggle",
+      checked: function (b) { return garageConfirmationEnabled(b); },
+    });
+    var confirmSection = condField();
+    if (confirmOn) confirmSection.classList.add("sp-visible");
+
+    var messageField = helpers.renderCardTextField(confirmSection, b, helpers, {
+      label: "Message", idSuffix: "garage-confirm-message", bindName: null,
+      value: function (b) { return garageConfirmationMessage(b); },
+    });
+    var messageInput = messageField.input;
+    messageInput.maxLength = 72;
+
+    var yesField = helpers.renderCardTextField(confirmSection, b, helpers, {
+      label: "Confirm Button", idSuffix: "garage-confirm-yes", bindName: null,
+      value: function (b) { return garageConfirmationYesText(b); },
+    });
+    var yesInput = yesField.input;
+    yesInput.maxLength = 20;
+
+    var noField = helpers.renderCardTextField(confirmSection, b, helpers, {
+      label: "Cancel Button", idSuffix: "garage-confirm-no", bindName: null,
+      value: function (b) { return garageConfirmationNoText(b); },
+    });
+    var noInput = noField.input;
+    noInput.maxLength = 20;
+
+    panel.appendChild(confirmSection);
+
+    function saveGarageConfirmation() {
+      setGarageConfirmationOptions(
+        b,
+        confirmToggle.input.checked,
+        messageInput.value || garageConfirmationDefaultMessageForMode(mode),
+        yesInput.value || GARAGE_CONFIRM_DEFAULT_YES,
+        noInput.value || GARAGE_CONFIRM_DEFAULT_NO
+      );
+      helpers.saveField("options", b.options);
+    }
+
+    confirmToggle.input.addEventListener("change", function () {
+      confirmSection.classList.toggle("sp-visible", this.checked);
+      if (this.checked) {
+        if (!messageInput.value) messageInput.value = garageConfirmationDefaultMessageForMode(mode);
+        if (!yesInput.value) yesInput.value = GARAGE_CONFIRM_DEFAULT_YES;
+        if (!noInput.value) noInput.value = GARAGE_CONFIRM_DEFAULT_NO;
+      }
+      saveGarageConfirmation();
+    });
+
+    [messageInput, yesInput, noInput].forEach(function (input) {
+      input.addEventListener("input", saveGarageConfirmation);
+      input.addEventListener("change", saveGarageConfirmation);
+      input.addEventListener("blur", saveGarageConfirmation);
+    });
 
     var closedIconVal = b.icon && b.icon !== "Auto" ? b.icon : "Garage";
     var iconOnVal = b.icon_on && b.icon_on !== "Auto" ? b.icon_on : "Garage Open";

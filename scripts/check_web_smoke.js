@@ -838,6 +838,27 @@ const garageClosePreview = hooks.buttonTypePreviewFor("garage", {
 });
 assert(garageClosePreview.iconHtml.includes("mdi-garage"), "garage close command preview uses the closed icon");
 
+// garage confirmation
+assert.strictEqual(hooks.garageConfirmationEnabled({ type: "garage", options: "" }), false, "garage confirmation disabled by default");
+assert.strictEqual(hooks.garageConfirmationEnabled({ type: "garage", options: "garage_confirm=on" }), true, "garage confirmation enabled when option is set");
+assert.strictEqual(hooks.garageConfirmationDefaultMessageForMode(""), "Toggle garage door?", "garage toggle confirmation default message");
+assert.strictEqual(hooks.garageConfirmationDefaultMessageForMode("open"), "Open garage door?", "garage open confirmation default message");
+assert.strictEqual(hooks.garageConfirmationDefaultMessageForMode("close"), "Close garage door?", "garage close confirmation default message");
+const garageConfirmCard = { type: "garage", sensor: "", options: "" };
+hooks.setGarageConfirmationOptions(garageConfirmCard, true, "", "", "");
+assert.strictEqual(hooks.garageConfirmationEnabled(garageConfirmCard), true, "setGarageConfirmationOptions enables confirmation");
+assert.strictEqual(hooks.garageConfirmationMessage(garageConfirmCard), "Toggle garage door?", "garage confirmation uses default message when empty");
+assert.strictEqual(hooks.garageConfirmationYesText(garageConfirmCard), "Yes", "garage confirmation uses default yes text");
+assert.strictEqual(hooks.garageConfirmationNoText(garageConfirmCard), "No", "garage confirmation uses default no text");
+const garageConfirmCustom = { type: "garage", sensor: "open", options: "" };
+hooks.setGarageConfirmationOptions(garageConfirmCustom, true, "Really open?", "Open it", "Cancel");
+assert.strictEqual(hooks.garageConfirmationMessage(garageConfirmCustom), "Really open?", "garage confirmation uses custom message");
+assert.strictEqual(hooks.garageConfirmationYesText(garageConfirmCustom), "Open it", "garage confirmation uses custom yes text");
+assert.strictEqual(hooks.garageConfirmationNoText(garageConfirmCustom), "Cancel", "garage confirmation uses custom no text");
+const garageConfirmDisabled = { type: "garage", sensor: "", options: "garage_confirm=on" };
+hooks.setGarageConfirmationOptions(garageConfirmDisabled, false, "", "", "");
+assert.strictEqual(hooks.garageConfirmationEnabled(garageConfirmDisabled), false, "setGarageConfirmationOptions can disable confirmation");
+
 const pushPreview = hooks.buttonTypePreviewFor("push", {
   label: "Doorbell",
   icon: "Gesture Tap",
