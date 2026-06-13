@@ -44,6 +44,39 @@
         "type": "alarm",
         "precision": "",
         "options": "pin_arm=0,actions=away%7Cdisarm"
+      },
+      "garage_toggle": {
+        "entity": "cover.garage",
+        "label": "Garage",
+        "icon": "Garage",
+        "icon_on": "Garage Open",
+        "sensor": "",
+        "unit": "",
+        "type": "garage",
+        "precision": "",
+        "options": ""
+      },
+      "garage_toggle_with_confirmation": {
+        "entity": "cover.garage",
+        "label": "Garage",
+        "icon": "Garage",
+        "icon_on": "Garage Open",
+        "sensor": "",
+        "unit": "",
+        "type": "garage",
+        "precision": "",
+        "options": "garage_confirm=on"
+      },
+      "garage_open_command": {
+        "entity": "cover.garage",
+        "label": "Open",
+        "icon": "Garage Open",
+        "icon_on": "Auto",
+        "sensor": "open",
+        "unit": "",
+        "type": "garage",
+        "precision": "",
+        "options": "garage_confirm=on"
       }
     },
     "subpage": {
